@@ -50,6 +50,12 @@ var Eprouvette = class Eprouvette {
     {
         return this.elements[this.elements.length - 1].y_top - this.elements[0].y_bottom;
     }
+
+    // Déforamtion relative (epsilon)
+    get epsilone() {
+        return (this.L - this.L0) / this.L0;
+    }
+    
     // ======================================
     // Effort (en N)
         #F = 0
@@ -57,6 +63,11 @@ var Eprouvette = class Eprouvette {
             {return this.#F;}
         set F(valeur)
             {this.#F = valeur;}
+
+        // Contrainte conventionnelle
+        get sigma(){
+            return this.#F / (Math.PI * Math.pow(this.D0 / 2, 2)); // sigma = F / S, avec S = section circulaire
+        }
 
     // =========================================
     // PARAMETRES MATERIAUX

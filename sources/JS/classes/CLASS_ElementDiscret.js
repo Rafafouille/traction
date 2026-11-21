@@ -229,7 +229,7 @@ var ElementDiscret = class ElementDiscret {
     }
 
 
-    // Ecrouissage : MODELE 1 (Hollomon)
+    // Ecrouissage : MODELE 1 (Hollomon) ---------------------------------
     #K_hollomon=600e6 // En pascal
     #n_hollomon=0.23
     hollomon(eps)
@@ -245,7 +245,7 @@ var ElementDiscret = class ElementDiscret {
         return Math.pow(S / this.#K_hollomon, 1 / this.#n_hollomon); // Exemple simplifié
     }
     
-    // Ecrouissage : MODELE 2 (polynome)
+    // Ecrouissage : MODELE 2 (polynome) -----------------------------
     #a_poly = -15652173913; // Coefficient du polynome
     #b_poly = 4947826086; // Coefficient du polynome
     #c_poly = 120000000; // Coefficient du polynome
@@ -264,11 +264,26 @@ var ElementDiscret = class ElementDiscret {
         return Math.min((-b + Math.sqrt(delta)) / (2*a), (-b - Math.sqrt(delta)) / (2*a)); 
     }
 
-    ecrouissageInv(S)
+
+// Ecrouissage : MODELE 3 (Logarithme) -----------------
+    #Re_Log = 120e6; // En pascal
+    ecrouissageLog(eps)
     {
-        return this.hollomonInv(S);
-        //return this.ecrouissageInvPolynome(S);
+        return this.#Re_Log * Math.log(10 + 455*eps); // Exemple simplifié
     }
+    ecrouissageLogInv(S)
+    {
+        return (Math.exp(S / this.#Re_Log) - 10) / 455; // Exemple simplifié
+    }
+
+    // ------------------------------------------------------
+    // Fonction ecrouissage inversée
+        ecrouissageInv(S)
+        {
+            return this.ecrouissageLogInv(S)
+            //return this.hollomonInv(S);
+            //return this.ecrouissageInvPolynome(S);
+        }
 
     // Déformation transversale 
         get epsilon_transversal()

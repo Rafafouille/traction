@@ -15,6 +15,11 @@
 
     <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
     <script src="https://code.jquery.com/ui/1.14.2/jquery-ui.js"></script>
+
+    <!-- Bibliothèque de tracé du graphique -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <!-- Zoom interactif du graphique -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.2.0/dist/chartjs-plugin-zoom.min.js"></script>
  
     <!-- Déclaration des modules Three.js (CDN) -->
     <script type="importmap">
@@ -50,9 +55,14 @@
         var ELEMENTS = EPROUVETTE.elements;
         // Référence Three.js, affectée au démarrage de main.js
         var THREE;
+        // Graphique Chart.js, affecté après son initialisation
+        var GRAPHIQUE;
 
         // Longueur précédente de l'éprouvette depuis la dernière mise à jour
         var L_PRECEDENT = 0;
+
+        // Dernier point placé sur la graphique
+        var DERNIER_POINT_GRAPH = [0,0];
 
         // Groupes 3D (assignés dans main.js)
         var SCENE_COMPLETE, BATI, TRAVERSE_MOBILE, GROUPE_EPROUVETTE;
@@ -60,11 +70,13 @@
 
 
 
-    <!-- SCENE 3D -->
-    <div id="scene3d"></div>
+    <div id="vues">
+        <!-- SCENE 3D -->
+        <div id="scene3d"></div>
 
-    <!-- Graphique -->
-    <div id="graphique"></div>
+        <!-- Graphique -->
+        <div id="graphique"></div>
+    </div>
 
     <!-- MENU -->
     <div id="menu">
@@ -75,7 +87,7 @@
         <br/>
 
         <label for="deplacementSlider">Déplacement : 
-        <input type="range" oninput="$('#deplacementValue').text(this.value)" id="deplacementSlider" step="0.01" min="-10" max="10" value="0">
+        <input type="range" oninput="$('#deplacementValue').text(this.value)" id="deplacementSlider" step="0.005" min="-10" max="10" value="0">
         (<span id="deplacementValue">0</span>mm</label>)
 
         <label for="menu_ChoixMateriau">Texture :</label>
@@ -92,7 +104,7 @@
         window.addEventListener('DOMContentLoaded', async () => {
             const { init_3D, init_graphique } = await import('./sources/JS/main.js');
             init_3D(document.getElementById('scene3d'));
-            init_graphique();
+            GRAPHIQUE = init_graphique();
 
 
             // CODE POUR CHARGER LE FICHIER D'EVENEMENTS (après que tout soit bien mis en place)

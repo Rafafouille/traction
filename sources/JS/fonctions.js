@@ -60,6 +60,14 @@ function update()
         console.log("update")
     }
 
+    // Ajoute le point actuel au graphique si les valeurs ont changé significativement
+    const x = EPROUVETTE.epsilone;
+    const y = EPROUVETTE.sigma/1e6;
+    if (Math.abs(x - DERNIER_POINT_GRAPH[0]) > 0.01 || Math.abs(y - DERNIER_POINT_GRAPH[1]) > 5) {
+        ajoutePointDansGraphique(x, y);
+        DERNIER_POINT_GRAPH = [x, y];
+    }
+
     // Asservissement en déplacement, sur l'effort
     const X_consigne=EPROUVETTE.L0+getAllongement()/1000;
     const X_mesure = ELEMENTS[EPROUVETTE.N-1].y_top; // Hauteur actuelle du dernier élément
@@ -87,4 +95,18 @@ function afficheElements()
 function getAllongement()
 {
     return parseFloat(document.getElementById('deplacementSlider').value);
+}
+
+
+
+// Ajoute un point à la première série du graphique.
+function ajoutePointDansGraphique(x, y) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) {
+        throw new TypeError('Les coordonnées du point doivent être des nombres finis.');
+    }
+    if (!GRAPHIQUE || !GRAPHIQUE.data.datasets[0]) {
+        throw new Error("Le graphique n'est pas encore initialisé.");
+    }
+    GRAPHIQUE.data.datasets[0].data.push({ x, y });
+    GRAPHIQUE.update('none');
 }

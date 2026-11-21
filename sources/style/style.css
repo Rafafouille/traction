@@ -1,5 +1,17 @@
+/* Supprime les marges, remplit la fenêtre et définit le fond sombre. */
 html, body { margin: 0; height: 100%; overflow: hidden; background: #111; }
-body { display: flex; flex-direction: column; }
-#scene3d { flex: 1 1 0; min-height: 0; position: relative; overflow: hidden; }
-canvas { display: block; position: absolute; inset: 0; }
-#menu { flex: 0 0 200px; height: 200px; box-sizing: border-box; background: #222; color: #fff; font-family: sans-serif; padding: 10px; }
+/* Empile les vues et le menu sur la hauteur disponible de l'écran. */
+body { display: flex; flex-direction: column; height: 100dvh; }
+/* Réserve aux vues l'espace restant au-dessus du menu. */
+#vues { display: flex; flex: 1 1 0; min-height: 0; min-width: 0; }
+/* Partage équitablement l'espace entre la scène et le graphique. */
+#scene3d, #graphique { flex: 1 1 0; min-width: 0; min-height: 0; position: relative; overflow: hidden; }
+/* Place le canvas 3D dans son conteneur sans modifier sa taille. */
+#scene3d canvas { display: block; position: absolute; inset: 0; }
+/* Maintient le menu à 200 px et permet de défiler si son contenu déborde. */
+#menu { flex: 0 0 200px; height: 200px; box-sizing: border-box; overflow: auto; background: #222; color: #fff; font-family: sans-serif; padding: 10px; }
+/* Adapte la disposition aux écrans en orientation portrait. */
+@media (orientation: portrait) {
+    /* Empile la scène au-dessus du graphique. */
+    #vues { flex-direction: column; }
+}
