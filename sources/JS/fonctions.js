@@ -24,6 +24,8 @@ function chargeMachine(OBJLoader, MTLLoader) {
             object.scale.set(0.1, 0.1, 0.1);
             object.position.set(0, 0, 0);
             TRAVERSE_MOBILE.add(object);
+            // On cache la traverse mobile
+            //TRAVERSE_MOBILE.visible = false;
         });
     });
 }
@@ -50,9 +52,39 @@ function connecte2Couches(section,noeuds,faces)
 // Fonction qui mets à jour le dessin
 function update()
 {
-    // Eprouvette
-    EPROUVETTE.redessine();
+    // Eprouvette que l'on redessine si elle a changé de position
+    if(Math.abs(EPROUVETTE.L - L_PRECEDENT) > 1e-6)
+    {
+        EPROUVETTE.redessine();
+        L_PRECEDENT = EPROUVETTE.L;
+        console.log("update")
+    }
+
+    // Asservissement en déplacement, sur l'effort
+    const X_consigne=EPROUVETTE.L0+getAllongement()/1000;
+    const X_mesure = ELEMENTS[EPROUVETTE.N-1].y_top; // Hauteur actuelle du dernier élément
+    const coef_integrale=1000000
+    const erreur = X_consigne - X_mesure;
+    const correction = coef_integrale * erreur;
+    EPROUVETTE.F+= correction;
+    //afficheElements();
+    
 
     // Position de la traverse mobile sur le haut du dernier élément
     TRAVERSE_MOBILE.position.set(0, ELEMENTS[EPROUVETTE.N-1].y_top, 0); // Met à jour la position de la traverse mobile (exemple)
+}
+
+
+// Fonction de debug qui affiche la liste des objets élement
+function afficheElements()
+{
+    for (let i = 0; i < ELEMENTS.length; i++) {
+        console.log(ELEMENTS[i]);
+    }
+}
+
+// Fonction qui renvoie l'allongement (contenu dans le curseur)
+function getAllongement()
+{
+    return parseFloat(document.getElementById('deplacementSlider').value);
 }

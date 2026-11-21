@@ -3,10 +3,11 @@ var ElementDiscret = class ElementDiscret {
 
     // ===============================================================
     // Les dimensions omises restent initialisées à zéro
-    constructor({ dL0 = 0, D0 = 0, i = 0 } = {}) {
+    constructor({ dL0 = 0, D0 = 0, i = 0, parent=null } = {}) {
         this.dL0 = dL0;
         this.D0 = D0;
         this.i = i;
+        this.eprouvette = parent;
     }
 
 
@@ -15,16 +16,14 @@ var ElementDiscret = class ElementDiscret {
 
 
     // LOGISITIQUE ELEMENTS ---------------------------------------------
+    
     // Numéro de l'élément
         #i=0;
         get i()
-        {
-            return this.#i;
-        }
+            {return this.#i;}
         set i(valeur)
-        {
-            this.#i = valeur;
-        }
+            {this.#i = valeur;}
+
     // Element précédent
         get elementPrecedent()
         {
@@ -39,11 +38,18 @@ var ElementDiscret = class ElementDiscret {
                 return null;
             return ELEMENTS[this.i + 1];
         }
+    // Eprouvette parente
+        #eprouvette = null;
+        get eprouvette()
+            {return this.#eprouvette;}
+        set eprouvette(valeur)
+            {this.#eprouvette = valeur;}
+
     // ACTIONS MECANIQUES ------------------------------------------------
         // Force appliquée sur l'élément (variable )
         get F()
         {
-            return F;
+            return this.eprouvette.F;
         }
     // DIMENSIONS INITIALES ---------------------------------------------------------------
     // Longueur initiale de l'élément discret
@@ -200,16 +206,76 @@ var ElementDiscret = class ElementDiscret {
         {
             return this.F/this.S0;
         }
-    // Déformation
+    // Déformation totale
         get epsilon()
+        {
+           // if(this.i==10)
+            //    console.log(this.eps_e+this.eps_p)
+            return this.eps_e + this.eps_p;
+        }
+
+    // Déformation élastique
+        get eps_e()
         {
             return this.sigma / this.E;
         }
 
+    #eps_p = 0; 
+    get eps_p()
+    {
+        if(this.ecrouissageInv(this.sigma)>this.#eps_p)
+            this.#eps_p = this.ecrouissageInv(this.sigma);
+        return this.#eps_p;
+    }
+
+
+    // Ecrouissage : MODELE 1 (Hollomon)
+    #K_hollomon=600e6 // En pascal
+    #n_hollomon=0.23
+    hollomon(eps)
+    {
+        // Implémentation de la loi de Hollomon
+        // Remplacer cette ligne par la formule appropriée
+        return this.#K_hollomon * Math.pow(eps, this.#n_hollomon); // Exemple simplifié
+    }
+    hollomonInv(S)
+    {
+        // Implémentation de la fonction inverse de Hollomon
+        // Remplacer cette ligne par la formule appropriée
+        return Math.pow(S / this.#K_hollomon, 1 / this.#n_hollomon); // Exemple simplifié
+    }
+    
+    // Ecrouissage : MODELE 2 (polynome)
+    #a_poly = -15652173913; // Coefficient du polynome
+    #b_poly = 4947826086; // Coefficient du polynome
+    #c_poly = 120000000; // Coefficient du polynome
+    ecrouissagePolynome(eps)
+    {
+        return this.#a_poly * Math.pow(eps, 2) + this.#b_poly * eps + this.#c_poly;
+    }
+    ecrouissageInvPolynome(S)
+    {
+        // Résolution de l'équation quadratique pour eps
+        const a = this.#a_poly;
+        const b = this.#b_poly;
+        const c = this.#c_poly - S;
+        const delta = b*b - 4*a*c;
+        if(delta < 0) return 0; // Pas de solution réelle
+        return Math.min((-b + Math.sqrt(delta)) / (2*a), (-b - Math.sqrt(delta)) / (2*a)); 
+    }
+
+    ecrouissageInv(S)
+    {
+        return this.hollomonInv(S);
+        //return this.ecrouissageInvPolynome(S);
+    }
+
     // Déformation transversale 
         get epsilon_transversal()
         {
-            return -this.nu * this.epsilon;
+            var eps_elastique = 0
+            var eps_plastique = -0.5*this.eps_p;
+            return eps_plastique;
         }
 
 

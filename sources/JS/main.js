@@ -3,7 +3,13 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
 
-export function init(container) {
+// Fonction d'initialisation du graphique
+export function init_graphique() {
+}
+
+
+// Fonction d'initialisation de la scène 3D
+export function init_3D(container) {
     // Rend Three.js accessible aux scripts classiques.
     globalThis.THREE = ThreeModule;
 
@@ -37,7 +43,7 @@ export function init(container) {
 
     // Caméra
     const camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 0.0001, 1);
-    camera.position.set(0.015, 0.015, 0.02);
+    camera.position.set(0.015, 0.035, 0.06);
 
     // Rendu WebGL ajouté à la page
     const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -60,7 +66,7 @@ export function init(container) {
     // Contrôles à la souris (OrbitControls)
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.target.set(0.003, 0.003, 0.003);
+    controls.target.set(0.003, 0.028, 0.003);
 
     // Adaptation au redimensionnement du conteneur
     new ResizeObserver(() => {
@@ -72,7 +78,7 @@ export function init(container) {
     // Boucle d'animation
     renderer.setAnimationLoop(() => {
         
-        update();
+            update();
 
         controls.update();
         renderer.render(scene, camera);

@@ -10,6 +10,12 @@
     <title>Traction</title>
     <!-- Feuille de style de la page -->
     <link rel="stylesheet" href="./sources/style/style.css">
+    <!-- jQuery et jQuery UI, chargés dans l'ordre de leurs dépendances -->
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.14.2/themes/base/jquery-ui.css">
+
+    <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+    <script src="https://code.jquery.com/ui/1.14.2/jquery-ui.js"></script>
+ 
     <!-- Déclaration des modules Three.js (CDN) -->
     <script type="importmap">
     {
@@ -45,6 +51,9 @@
         // Référence Three.js, affectée au démarrage de main.js
         var THREE;
 
+        // Longueur précédente de l'éprouvette depuis la dernière mise à jour
+        var L_PRECEDENT = 0;
+
         // Groupes 3D (assignés dans main.js)
         var SCENE_COMPLETE, BATI, TRAVERSE_MOBILE, GROUPE_EPROUVETTE;
     </script>
@@ -54,29 +63,46 @@
     <!-- SCENE 3D -->
     <div id="scene3d"></div>
 
+    <!-- Graphique -->
+    <div id="graphique"></div>
+
     <!-- MENU -->
     <div id="menu">
-        <label for="forceSlider">Force (N): <span id="forceValue">0</span></label>
-        <input type="range" id="forceSlider" min="-500000" max="500000" value="0">
-        <label for="deplacementSlider">Déplacement (mm): <span id="deplacementValue">0</span></label>
-        <input type="range" id="deplacementSlider" min="-100" max="100" value="0">
+        <label for="forceSlider">Force (N): 
+        <input type="range" id="forceSlider" min="-80000" max="80000" value="0">
+         (<span id="forceValue">0</span></label>)
+
+        <br/>
+
+        <label for="deplacementSlider">Déplacement : 
+        <input type="range" oninput="$('#deplacementValue').text(this.value)" id="deplacementSlider" step="0.01" min="-10" max="10" value="0">
+        (<span id="deplacementValue">0</span>mm</label>)
+
+        <label for="menu_ChoixMateriau">Texture :</label>
+        <select id="menu_ChoixMateriau" onChange="EPROUVETTE.setMateriau(this.value)">
+            <option value="filaire">Filaire</option>
+            <option value="metal">Metal</option>
+            <option value="basique">Basique</option>
+        </select>
     </div>
 
     <!-- Script principal Three.js : appelle la fonction d'initialisation du modèle 3D après le chargement du HTML -->
     <script type="module">
         // Lancement du modèle 3D une fois le HTML chargé
         window.addEventListener('DOMContentLoaded', async () => {
-            const { init } = await import('./sources/JS/main.js');
-            init(document.getElementById('scene3d'));
+            const { init_3D, init_graphique } = await import('./sources/JS/main.js');
+            init_3D(document.getElementById('scene3d'));
+            init_graphique();
 
 
             // CODE POUR CHARGER LE FICHIER D'EVENEMENTS (après que tout soit bien mis en place)
             // Charge les événements une fois la scène prête, puis active le curseur.
-            const evenements = document.createElement('script');
+          /*  const evenements = document.createElement('script');
             evenements.src = './sources/JS/evenements.js';
-            document.body.appendChild(evenements);
+            document.body.appendChild(evenements);*/
         });
 
     </script>
+    <script src="./sources/JS/evenements.js"></script>
 </body>
 </html>
